@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Oyunlar - 2 Oyuncu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .info-box {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .player-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .player-name {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .player-score {
+            font-size: 20px;
+            font-weight: bold;
+            color: #764ba2;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .cell:hover {
+            border-color: #667eea;
+            background: #f8f9fa;
+        }
+
+        .cell.x { color: #667eea; }
+        .cell.o { color: #764ba2; }
+
+        .status {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin: 15px 0;
+            padding: 15px;
+            background: #e8eef7;
+            border-radius: 10px;
+        }
+
+        .rps-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .rps-btn {
+            flex: 1;
+            padding: 20px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 32px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .rps-btn:hover {
+            border-color: #667eea;
+            background: #f8f9fa;
+        }
+
+        .rps-btn.selected {
+            border-color: #667eea;
+            background: #e8eef7;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+            padding: 20px;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎮 Online Oyunlar</h1>
+            <p>2 Oyuncu - Real-time</p>
+        </div>
+
+        <div class="content">
+            <!-- BAŞLAMA EKRANI -->
+            <div class="section active" id="startSection">
+                <div class="info-box">
+                    <p style="margin-bottom: 15px; font-weight: 600;">Oyuna Başla</p>
+                </div>
+
+                <div class="input-group">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Senin Adın:</label>
+                    <input type="text" id="playerName" placeholder="Adını gir">
+                </div>
+
+                <div class="input-group">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Oda Kodu:</label>
+                    <input type="text" id="roomCode" placeholder="4 haneli kod">
+                </div>
+
+                <button class="btn" onclick="createRoom()">🆕 Yeni Oda Oluştur</button>
+                <button class="btn" onclick="joinRoom()">🔗 Odaya Katıl</button>
+
+                <div id="currentCode" style="display: none; margin-top: 15px;">
+                    <div class="success" id="codeDisplay"></div>
+                    <p style="text-align: center; font-size: 12px; color: #999;">Arkadaşına bu kodu gönder</p>
+                </div>
+            </div>
+
+            <!-- OYN SEÇİMİ -->
+            <div class="section" id="gameSelectSection">
+                <div class="player-info">
+                    <div>
+                        <div class="player-name" id="p1Name">Oyuncu 1</div>
+                        <div class="player-score" id="p1Score">0</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="player-name" id="p2Name">Oyuncu 2</div>
+                        <div class="player-score" id="p2Score">0</div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <p style="font-weight: 600; margin-bottom: 10px;">Oyun Seç</p>
+                </div>
+
+                <button class="btn" onclick="startGameMode('xox')">⭕ XOX (Tic Tac Toe)</button>
+                <button class="btn" onclick="startGameMode('rps')">✋ Taş Kağıt Makas</button>
+                <button class="btn" onclick="leaveRoom()">🚪 Odadan Çık</button>
+            </div>
+
+            <!-- XOX OYUNU -->
+            <div class="section" id="xoxSection">
+                <div class="player-info">
+                    <div>
+                        <div class="player-name" id="xoxP1Name">Oyuncu 1</div>
+                        <div class="player-score" id="xoxP1Score">0</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="player-name" id="xoxP2Name">Oyuncu 2</div>
+                        <div class="player-score" id="xoxP2Score">0</div>
+                    </div>
+                </div>
+
+                <div class="status" id="xoxStatus">Yükleniyor...</div>
+                <div class="board" id="xoxBoard"></div>
+
+                <button class="btn" onclick="backToGameSelect()">Geri Dön</button>
+            </div>
+
+            <!-- RPS OYUNU -->
+            <div class="section" id="rpsSection">
+                <div class="player-info">
+                    <div>
+                        <div class="player-name" id="rpsP1Name">Oyuncu 1</div>
+                        <div class="player-score" id="rpsP1Score">0</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="player-name" id="rpsP2Name">Oyuncu 2</div>
+                        <div class="player-score" id="rpsP2Score">0</div>
+                    </div>
+                </div>
+
+                <div class="status" id="rpsStatus">Seçim Yap</div>
+
+                <div class="rps-buttons">
+                    <button class="rps-btn" onclick="selectRPS('taş')">🪨</button>
+                    <button class="rps-btn" onclick="selectRPS('kağıt')">📄</button>
+                    <button class="rps-btn" onclick="selectRPS('makas')">✂️</button>
+                </div>
+
+                <div id="rpsResult" style="display: none;">
+                    <div class="status" id="rpsResultText"></div>
+                </div>
+
+                <button class="btn" onclick="backToGameSelect()">Geri Dön</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Basit JSON server simulation (localStorage kullan)
+        let gameState = {
+            roomCode: null,
+            playerName: null,
+            playerId: null,
+            isCreator: false,
+            opponent: null,
+            currentGame: null,
+            xoxBoard: ['','','','','','','','',''],
+            xoxCurrentPlayer: 'X',
+            p1Score: 0,
+            p2Score: 0,
+            rpsP1Choice: null,
+            rpsP2Choice: null,
+            gameActive: false
+        };
+
+        const winConditions = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+        function generateCode() {
+            return Math.random().toString(36).substring(2, 6).toUpperCase();
+        }
+
+        function createRoom() {
+            const name = document.getElementById('playerName').value.trim();
+            if (!name) {
+                alert('Adını gir!');
+                return;
+            }
+
+            gameState.playerName = name;
+            gameState.roomCode = generateCode();
+            gameState.playerId = 'p1';
+            gameState.isCreator = true;
+
+            showCode();
+        }
+
+        function joinRoom() {
+            const name = document.getElementById('playerName').value.trim();
+            const code = document.getElementById('roomCode').value.trim().toUpperCase();
+
+            if (!name || !code) {
+                alert('Adın ve oda kodunu gir!');
+                return;
+            }
+
+            if (code.length !== 4) {
+                alert('Oda kodu 4 haneli olmalı!');
+                return;
+            }
+
+            gameState.playerName = name;
+            gameState.roomCode = code;
+            gameState.playerId = 'p2';
+            gameState.isCreator = false;
+            gameState.opponent = 'Oyuncu 1';
+
+            startGameSelect();
+        }
+
+        function showCode() {
+            document.getElementById('currentCode').style.display = 'block';
+            document.getElementById('codeDisplay').textContent = `Oda Kodu: ${gameState.roomCode}`;
+            
+            // Beklet, opponent bekleme durumunu simüle et
+            setTimeout(() => {
+                gameState.opponent = 'Oyuncu 2';
+                startGameSelect();
+            }, 2000);
+        }
+
+        function startGameSelect() {
+            document.getElementById('startSection').classList.remove('active');
+            document.getElementById('gameSelectSection').classList.add('active');
+
+            const p1Name = gameState.isCreator ? gameState.playerName : 'Oyuncu 1';
+            const p2Name = !gameState.isCreator ? gameState.playerName : 'Oyuncu 2';
+
+            document.getElementById('p1Name').textContent = p1Name;
+            document.getElementById('p2Name').textContent = p2Name;
+            document.getElementById('p1Score').textContent = gameState.p1Score;
+            document.getElementById('p2Score').textContent = gameState.p2Score;
+        }
+
+        function startGameMode(game) {
+            gameState.currentGame = game;
+            document.getElementById('gameSelectSection').classList.remove('active');
+
+            if (game === 'xox') {
+                document.getElementById('xoxSection').classList.add('active');
+                initXOX();
+            } else if (game === 'rps') {
+                document.getElementById('rpsSection').classList.add('active');
+                initRPS();
+            }
+        }
+
+        function backToGameSelect() {
+            document.getElementById('xoxSection').classList.remove('active');
+            document.getElementById('rpsSection').classList.remove('active');
+            document.getElementById('gameSelectSection').classList.add('active');
+        }
+
+        function leaveRoom() {
+            gameState = {
+                roomCode: null,
+                playerName: null,
+                playerId: null,
+                isCreator: false,
+                opponent: null,
+                currentGame: null,
+                xoxBoard: ['','','','','','','','',''],
+                xoxCurrentPlayer: 'X',
+                p1Score: 0,
+                p2Score: 0,
+                rpsP1Choice: null,
+                rpsP2Choice: null,
+                gameActive: false
+            };
+
+            document.getElementById('startSection').classList.add('active');
+            document.getElementById('gameSelectSection').classList.remove('active');
+            document.getElementById('xoxSection').classList.remove('active');
+            document.getElementById('rpsSection').classList.remove('active');
+            document.getElementById('currentCode').style.display = 'none';
+            document.getElementById('playerName').value = '';
+            document.getElementById('roomCode').value = '';
+        }
+
+        // XOX
+        function initXOX() {
+            gameState.xoxBoard = ['','','','','','','','',''];
+            gameState.xoxCurrentPlayer = 'X';
+            gameState.gameActive = true;
+            renderXOX();
+        }
+
+        function renderXOX() {
+            const board = document.getElementById('xoxBoard');
+            board.innerHTML = '';
+
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell ' + (gameState.xoxBoard[i] ? gameState.xoxBoard[i].toLowerCase() : '');
+                cell.textContent = gameState.xoxBoard[i];
+                cell.onclick = () => playXOX(i);
+                board.appendChild(cell);
+            }
+
+            const p1Name = gameState.isCreator ? gameState.playerName : 'Oyuncu 1';
+            const p2Name = !gameState.isCreator ? gameState.playerName : 'Oyuncu 2';
+
+            document.getElementById('xoxP1Name').textContent = p1Name;
+            document.getElementById('xoxP2Name').textContent = p2Name;
+            document.getElementById('xoxP1Score').textContent = gameState.p1Score;
+            document.getElementById('xoxP2Score').textContent = gameState.p2Score;
+
+            const isMyTurn = (gameState.xoxCurrentPlayer === 'X' && gameState.playerId === 'p1') ||
+                           (gameState.xoxCurrentPlayer === 'O' && gameState.playerId === 'p2');
+
+            document.getElementById('xoxStatus').textContent = 
+                isMyTurn ? 'Senin Sıran!' : `${gameState.xoxCurrentPlayer === 'X' ? p1Name : p2Name} düşün...`;
+        }
+
+        function playXOX(index) {
+            if (!gameState.gameActive || gameState.xoxBoard[index]) return;
+
+            const isMyTurn = (gameState.xoxCurrentPlayer === 'X' && gameState.playerId === 'p1') ||
+                           (gameState.xoxCurrentPlayer === 'O' && gameState.playerId === 'p2');
+
+            if (!isMyTurn) {
+                alert('Senin sıran değil!');
+                return;
+            }
+
+            gameState.xoxBoard[index] = gameState.xoxCurrentPlayer;
+
+            // Kazanan kontrol
+            for (let cond of winConditions) {
+                if (gameState.xoxBoard[cond[0]] && 
+                    gameState.xoxBoard[cond[0]] === gameState.xoxBoard[cond[1]] && 
+                    gameState.xoxBoard[cond[1]] === gameState.xoxBoard[cond[2]]) {
+                    
+                    if (gameState.xoxCurrentPlayer === 'X') {
+                        gameState.p1Score++;
+                    } else {
+                        gameState.p2Score++;
+                    }
+
+                    document.getElementById('xoxStatus').textContent = 
+                        `🎉 ${gameState.xoxCurrentPlayer === 'X' ? 'Oyuncu 1' : 'Oyuncu 2'} Kazandı!`;
+                    gameState.gameActive = false;
+
+                    setTimeout(() => {
+                        initXOX();
+                    }, 2000);
+                    return;
+                }
+            }
+
+            if (gameState.xoxBoard.every(c => c)) {
+                document.getElementById('xoxStatus').textContent = '🤝 Berabere!';
+                gameState.gameActive = false;
+
+                setTimeout(() => {
+                    initXOX();
+                }, 2000);
+                return;
+            }
+
+            gameState.xoxCurrentPlayer = gameState.xoxCurrentPlayer === 'X' ? 'O' : 'X';
+            renderXOX();
+        }
+
+        // RPS
+        function initRPS() {
+            gameState.rpsP1Choice = null;
+            gameState.rpsP2Choice = null;
+            document.getElementById('rpsResult').style.display = 'none';
+            document.getElementById('rpsStatus').textContent = 'Seçim Yap';
+        }
+
+        function selectRPS(choice) {
+            if (gameState.playerId === 'p1') {
+                gameState.rpsP1Choice = choice;
+            } else {
+                gameState.rpsP2Choice = choice;
+            }
+
+            document.getElementById('rpsStatus').textContent = 'Bekleniyor...';
+            document.querySelectorAll('.rps-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+
+            // Simüle: Eğer birisi seçmişse, diğeri de seçmiş gibi davran
+            setTimeout(() => {
+                if (!gameState.rpsP1Choice) gameState.rpsP1Choice = ['taş', 'kağıt', 'makas'][Math.floor(Math.random() * 3)];
+                if (!gameState.rpsP2Choice) gameState.rpsP2Choice = ['taş', 'kağıt', 'makas'][Math.floor(Math.random() * 3)];
+
+                playRPS();
+            }, 1000);
+        }
+
+        function playRPS() {
+            let result = '';
+
+            if (gameState.rpsP1Choice === gameState.rpsP2Choice) {
+                result = '🤝 Berabere!';
+            } else if (
+                (gameState.rpsP1Choice === 'taş' && gameState.rpsP2Choice === 'makas') ||
+                (gameState.rpsP1Choice === 'kağıt' && gameState.rpsP2Choice === 'taş') ||
+                (gameState.rpsP1Choice === 'makas' && gameState.rpsP2Choice === 'kağıt')
+            ) {
+                result = '🎉 Oyuncu 1 Kazandı!';
+                gameState.p1Score++;
+            } else {
+                result = '🎉 Oyuncu 2 Kazandı!';
+                gameState.p2Score++;
+            }
+
+            const emojis = { 'taş': '🪨', 'kağıt': '📄', 'makas': '✂️' };
+
+            document.getElementById('rpsResult').style.display = 'block';
+            document.getElementById('rpsResultText').textContent = 
+                `${emojis[gameState.rpsP1Choice]} vs ${emojis[gameState.rpsP2Choice]}\n${result}`;
+
+            document.getElementById('rpsP1Score').textContent = gameState.p1Score;
+            document.getElementById('rpsP2Score').textContent = gameState.p2Score;
+
+            setTimeout(() => {
+                initRPS();
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
